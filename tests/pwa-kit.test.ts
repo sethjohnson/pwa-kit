@@ -16,6 +16,7 @@ import {
   readJsonBody,
   readRequestBody,
 } from "../dist/http.js";
+import { installIosTopEdgeFix } from "../dist/iosTopEdge.js";
 import { installReloadBanner } from "../dist/reload.js";
 import { patchViteClient } from "../dist/vite.js";
 
@@ -251,6 +252,82 @@ describe("reload banner", () => {
       h2.destroy();
     } finally {
       (globalThis as Record<string, unknown>).window = origWindow;
+      (globalThis as Record<string, unknown>).document = origDocument;
+    }
+  });
+});
+
+describe("ios-top-edge", () => {
+  it("injects standalone-scoped CSS and opaque top-edge sentinel element", () => {
+    const headChildren: Array<Record<string, unknown>> = [];
+    const bodyChildren: Array<Record<string, unknown>> = [];
+    const props = new Map<string, string>();
+    const makeEl = (tag: string) => {
+      const attrs = new Map<string, string>();
+      const el: Record<string, unknown> = {
+        tag,
+        textContent: "",
+        attrs,
+        setAttribute(k: string, v: string) {
+          attrs.set(k, v);
+        },
+        remove() {
+          for (const list of [headChildren, bodyChildren]) {
+            const idx = list.indexOf(el);
+            if (idx >= 0) list.splice(idx, 1);
+          }
+        },
+      };
+      return el;
+    };
+
+    const origDocument = globalThis.document;
+    (globalThis as Record<string, unknown>).document = {
+      createElement: makeEl,
+      querySelector: () => null,
+      head: {
+        append(el: Record<string, unknown>) {
+          headChildren.push(el);
+        },
+      },
+      body: {
+        prepend(el: Record<string, unknown>) {
+          bodyChildren.unshift(el);
+        },
+      },
+      documentElement: {
+        style: {
+          setProperty(k: string, v: string) {
+            props.set(k, v);
+          },
+        },
+      },
+    };
+
+    try {
+      const handle = installIosTopEdgeFix({
+        background: "#0b1120",
+        minHeightPx: 11,
+        extraTopPaddingPx: 14,
+        zIndex: 60,
+      });
+
+      assert.equal(headChildren.length, 1);
+      assert.equal(bodyChildren.length, 1);
+      const css = String(headChildren[0].textContent);
+      assert.ok(css.includes("@media (display-mode: standalone)"));
+      assert.ok(css.includes("height:max(11px,env(safe-area-inset-top,0px))"));
+      assert.ok(css.includes("calc(env(safe-area-inset-top,0px) + 14px)"));
+      assert.ok(css.includes("z-index:60"));
+      assert.equal((bodyChildren[0].attrs as Map<string, string>).get("aria-hidden"), "true");
+
+      handle.setBackground("#14161a");
+      assert.equal(props.get("--pwa-top-edge-bg"), "#14161a");
+
+      handle.destroy();
+      assert.equal(headChildren.length, 0);
+      assert.equal(bodyChildren.length, 0);
+    } finally {
       (globalThis as Record<string, unknown>).document = origDocument;
     }
   });

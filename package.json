@@ -1,6 +1,6 @@
 {
   "name": "@seth/pwa-kit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Shared PWA, reload toast, telemetry, and HTTP helpers for Formwork and Taskmaster.",
@@ -24,6 +24,10 @@
     "./dialog": {
       "types": "./dist/dialog.d.ts",
       "import": "./dist/dialog.js"
+    },
+    "./ios-top-edge": {
+      "types": "./dist/iosTopEdge.d.ts",
+      "import": "./dist/iosTopEdge.js"
     },
     "./debug-log": {
       "types": "./dist/debugLog.d.ts",
