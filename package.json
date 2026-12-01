@@ -1,0 +1,73 @@
+{
+  "name": "@seth/pwa-kit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared PWA, reload toast, telemetry, and HTTP helpers for Formwork and Taskmaster.",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "exports": {
+    "./reload": {
+      "types": "./dist/reload.d.ts",
+      "import": "./dist/reload.js"
+    },
+    "./freshness": {
+      "types": "./dist/freshness.d.ts",
+      "import": "./dist/freshness.js"
+    },
+    "./draft": {
+      "types": "./dist/draft.d.ts",
+      "import": "./dist/draft.js"
+    },
+    "./dialog": {
+      "types": "./dist/dialog.d.ts",
+      "import": "./dist/dialog.js"
+    },
+    "./debug-log": {
+      "types": "./dist/debugLog.d.ts",
+      "import": "./dist/debugLog.js"
+    },
+    "./debug-log-server": {
+      "types": "./dist/debugLogServer.d.ts",
+      "import": "./dist/debugLogServer.js"
+    },
+    "./error-boundary": {
+      "types": "./dist/errorBoundary.d.ts",
+      "import": "./dist/errorBoundary.js"
+    },
+    "./http": {
+      "types": "./dist/http.d.ts",
+      "import": "./dist/http.js"
+    },
+    "./vite": {
+      "types": "./dist/vite.d.ts",
+      "import": "./dist/vite.js"
+    }
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test tests/*.test.ts"
+  },
+  "peerDependencies": {
+    "react": ">=18.0.0",
+    "vite": ">=5.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "vite": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^25.0.0",
+    "@types/react": "^19.2.14",
+    "react": "^19.2.4",
+    "typescript": "^5.8.0",
+    "vite": "^7.3.1"
+  }
+}
